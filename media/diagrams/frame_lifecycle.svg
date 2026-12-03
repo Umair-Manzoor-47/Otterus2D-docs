@@ -90,8 +90,8 @@
       
       <line x1="0" y1="144" x2="168" y2="144" stroke="#38322c" stroke-width="1"/>
 
-      <text y="162" font-weight="700" fill="#56c0b0">Pass Completion</text>
-      <text y="178" fill="#928b80">• Flush batches to GPU</text>
+      <text y="162" font-weight="700" fill="#56c0b0">Lighting &amp; Composite</text>
+      <text y="178" fill="#928b80">• Render light map &amp; blend</text>
     </g>
   </g>
 

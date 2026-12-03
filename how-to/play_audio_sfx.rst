@@ -78,8 +78,8 @@ Channel Management and Volume
 
 .. code-block:: lua
 
-   -- Set volume on a specific channel (channel, volume: 0 to 100)
-   Sound.set_volume(0, 50)
+   -- Set volume on a specific channel (volume: 0 to 100, channel: -1 for all)
+   Sound.set_volume(50, 0)
 
    -- Check if a specific channel is busy
    if Sound.is_playing(0) then

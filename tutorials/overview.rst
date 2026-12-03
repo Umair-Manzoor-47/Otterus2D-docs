@@ -16,4 +16,6 @@ Once you complete the getting started guide:
 
 * Explore :doc:`../how-to/handle_collisions` to implement physics and triggers.
 * Check out :doc:`../how-to/play_audio_sfx` for audio playback and multi-channel sound management.
+* Read :doc:`../how-to/add_2d_lighting` to configure ambient lighting, point lights, and spotlights.
+* Learn the editor tools in :doc:`../architecture/editor_overview`.
 * Refer to the :doc:`../reference/lua_api` for the complete API reference.

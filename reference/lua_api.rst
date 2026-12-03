@@ -1,14 +1,14 @@
 Lua Scripting API Reference
 ===========================
 
-Otterus2D exposes core engine services, ECS entities, input devices, immediate-mode rendering, and resource loaders to Lua 5.3 via Sol3 bindings.
+Otterus2D exposes core engine services, ECS entities, input devices, 2D lighting, state machines, follow cameras, immediate-mode rendering, and resource loaders to Lua 5.5 via Sol3 bindings.
 
 ----
 
-1. Script Entry Points
-----------------------
+1. Script Entry Points & Script Loading
+---------------------------------------
 
-Gameplay scripts are loaded from ``./assets/scripts/main.lua``. The engine requires a global ``main`` table containing update and render functions:
+Gameplay scripts are loaded from ``./assets/scripts/main.lua``. The engine requires a global ``main`` table containing ``update`` and ``render`` functions:
 
 .. code-block:: lua
 
@@ -20,10 +20,24 @@ Gameplay scripts are loaded from ``./assets/scripts/main.lua``. The engine requi
        },
        [2] = {
            render = function(entity)
-               -- Render update called once per frame (ideal for primitive drawing)
+               -- Render hook
            end
        }
    }
+
+Script Loading Functions
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 50 50
+   :header-rows: 1
+
+   * - Signature
+     - Description
+   * - ``run_script(path: string) -> bool`` (alias ``O2D_RunScript``)
+     - Executes a Lua file immediately; logs an error and returns ``false`` on failure.
+   * - ``O2D_LoadScriptTable(scripts: table) -> void`` (alias ``O2D_load_script_table``)
+     - Iterates a table of file paths and executes each script in order.
 
 ----
 
@@ -76,7 +90,7 @@ Registry (``Registry``)
    * - ``view:exclude(...Type: ComponentType) -> void``
      - Filters out entities possessing any of the excluded types.
    * - ``Registry.clear() -> void``
-     - Purges all entities and components from the active scene registry.
+     - Purges all entities and components from the active runtime registry.
 
 ----
 
@@ -145,8 +159,11 @@ Mouse Constants
 
 ----
 
-4. Physics Contacts (``ContactListener``)
------------------------------------------
+4. Physics Contacts & Controls
+------------------------------
+
+ContactListener (``ContactListener``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :widths: 50 50
@@ -157,14 +174,41 @@ Mouse Constants
    * - ``ContactListener.get_user_data() -> ObjectData?, ObjectData?``
      - Returns active colliding object pair, or ``nil`` if no contact occurred.
 
-Contact Metadata Fields (``ObjectData``)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Contact Metadata (``ObjectData``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Construct via ``ObjectData(tag, group, isCollider, isTrigger, isFriendly, entityID)`` or ``ObjectData({ tag=..., group=..., isCollider=..., isTrigger=..., isFriendly=..., entityID=... })``.
 
 * ``object.tag``: String tag identifier.
 * ``object.group``: String group identifier.
-* ``object.entityId``: Integer ID of the entity (pass to ``Entity(id)``).
-* ``object.isTrigger``: True if configured as a sensor.
+* ``object.entityId`` / ``object.entityID``: Integer ID of the entity (pass to ``Entity(id)``).
+* ``object.isTrigger``: True if configured as a sensor/trigger.
 * ``object.isCollider``: True if participating in solid physical collisions.
+* ``object.isFriendly``: Boolean friendliness flag.
+* ``object.contactEntities``: Vector of contacted ``ObjectData`` records.
+* ``object:to_string() -> string``: Diagnostic summary string.
+
+Global Physics & Debug Toggles
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 55 45
+   :header-rows: 1
+
+   * - Signature
+     - Description
+   * - ``EnablePhysics()`` / ``O2D_EnablePhysics()``
+     - Enables Box2D simulation stepping.
+   * - ``DisablePhysics()`` / ``O2D_DisablePhysics()``
+     - Pauses Box2D simulation stepping.
+   * - ``IsPhysicsEnabled() -> bool`` / ``O2D_IsPhysicsEnabled() -> bool``
+     - Returns whether physics stepping is active.
+   * - ``EnableRenderColliders()`` / ``O2D_EnableCollisionRendering()``
+     - Enables runtime debug collider wireframe overlays.
+   * - ``DisableRenderColliders()`` / ``O2D_DisableCollisionRendering()``
+     - Disables runtime debug collider overlays.
+   * - ``IsRenderCollidersEnabled() -> bool`` / ``O2D_CollisionRenderingEnabled() -> bool``
+     - Returns whether collider debug rendering is active.
 
 ----
 
@@ -206,8 +250,8 @@ Sound Effects (``Sound``)
      - Plays sound effect on designated channel (``-1`` selects first free).
    * - ``Sound.stop(channel: int) -> void``
      - Stops playback on specified channel (``-1`` stops all channels).
-   * - ``Sound.set_volume(channel: int, volume: int) -> void``
-     - Adjusts channel volume on a scale from 0 to 100.
+   * - ``Sound.set_volume(volume: int, channel: int) -> void``
+     - Adjusts channel volume on a scale from 0 to 100 (``-1`` applies to all channels).
    * - ``Sound.is_playing(channel: int) -> bool``
      - Returns true if the channel is currently playing audio.
 
@@ -217,24 +261,39 @@ Sound Effects (``Sound``)
 ----------------------------------
 
 .. list-table::
-   :widths: 50 50
+   :widths: 55 45
    :header-rows: 1
 
    * - Signature
      - Description
-   * - ``AssetManager.add_texture(name: string, path: string, pixel_art: bool) -> bool``
-     - Loads texture into GPU memory (``pixel_art`` toggles nearest vs linear).
+   * - ``AssetManager.add_texture(name: string, path: string, pixel_art: bool, [tileset: bool = false]) -> bool``
+     - Loads texture into GPU memory (``pixel_art`` toggles nearest vs linear; ``tileset`` exposes it in the Tileset panel).
    * - ``AssetManager.add_music(name: string, path: string) -> bool``
      - Registers streaming audio file (``.mp3``, ``.ogg``, ``.wav``).
    * - ``AssetManager.add_sound(name: string, path: string) -> bool``
      - Loads sound effect audio chunk into memory (``.wav``, ``.ogg``).
-   * - ``AssetManager.add_font(name: string, path: string, [size: float = 32.0]) -> bool``
-     - Generates TrueType font atlas.
+   * - ``AssetManager.add_font(name: string, path: string, size: float) -> bool``
+     - Generates TrueType font atlas at the given point size.
+   * - ``AssetManager.has_asset(name: string, type: AssetType) -> bool``
+     - Returns true if an asset key is registered under the specified ``AssetType``.
+
+``AssetType`` Enum
+~~~~~~~~~~~~~~~~~~
+
+* ``AssetType.TEXTURE``
+* ``AssetType.FONT``
+* ``AssetType.SOUNDFX``
+* ``AssetType.MUSIC``
+* ``AssetType.SCENE``
+* ``AssetType.NO_TYPE``
 
 ----
 
-7. Camera Control (``Camera``)
-------------------------------
+7. Camera & FollowCamera
+------------------------
+
+Camera Control (``Camera``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :widths: 45 55
@@ -242,10 +301,12 @@ Sound Effects (``Sound``)
 
    * - Signature
      - Description
+   * - ``Camera.get() -> Camera2D``
+     - Returns a copy of the active ``Camera2D`` instance.
    * - ``Camera.position() -> vec2``
-     - Returns current camera center in world coordinates.
+     - Returns current camera position in world coordinates.
    * - ``Camera.set_position(pos: vec2) -> void``
-     - Moves camera center to target world position.
+     - Moves camera to target world position.
    * - ``Camera.scale() -> float``
      - Returns current camera zoom factor.
    * - ``Camera.set_scale(scale: float) -> void``
@@ -259,20 +320,99 @@ Sound Effects (``Sound``)
    * - ``Camera.get_screen_coords(world_pos: vec2) -> vec2``
      - Converts world coordinates to screen pixel coordinates.
 
+Follow Camera (``FollowCamera`` & ``FollowCamParams``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Smoothly tracks a target ``Entity`` within clamped world bounds using linear interpolation (``springback`` in ``[0, 1]``).
+
+* **``FollowCamParams`` Constructors**:
+  * ``FollowCamParams({ min_x, min_y, max_x, max_y, scale, springback })``
+  * ``FollowCamParams(minX, minY, maxX, maxY, scale, springback)``
+* **``FollowCamParams`` Fields**: ``min_x``, ``min_y``, ``max_x``, ``max_y``, ``scale``, ``springback``.
+* **``FollowCamera`` Constructor**: ``FollowCamera(params: FollowCamParams, entity: Entity) -> FollowCamera``
+* **``FollowCamera`` Methods**:
+  * ``cam:update() -> void``
+  * ``cam:set_params(params: FollowCamParams) -> void``
+  * ``cam:set_entity(entity: Entity) -> void``
+  * ``cam:set_springback(springback: float) -> void``
+  * ``cam:get_params() -> FollowCamParams``
+
 ----
 
-8. Immediate-Mode Shape Rendering
----------------------------------
+8. 2D Scene Lighting (``SceneLighting``)
+----------------------------------------
 
-Otterus2D exposes primitive drawing methods directly to Lua, typically used inside the ``render()`` hook.
+Controls the scene-wide ambient color and enables/disables the 2D lighting pass at runtime. Individual lights are attached to entities via ``Light`` (:doc:`ecs_components`).
 
-Shape Primitives
-~~~~~~~~~~~~~~~~
+.. list-table::
+   :widths: 45 55
+   :header-rows: 1
 
-* ``Line(p1: vec2, p2: vec2, color: Color)``
-* ``Rect(position: vec2, height: float, width: float, color: Color)``
-* ``Circle(position: vec2, lineThickness: float, radius: float, color: Color)``
-* ``Text(position: vec2, textStr: string, fontName: string, wrap: float, color: Color)``
+   * - Signature / Property
+     - Description
+   * - ``SceneLighting.get() -> SceneLighting``
+     - Returns a reference to the active scene's ``SceneLighting`` object.
+   * - ``SceneLighting.set_ambient_color(color: Color) -> void``
+     - Sets the ambient light color (clear color of the light map).
+   * - ``SceneLighting.get_ambient_color() -> Color``
+     - Returns the current ambient ``Color``.
+   * - ``SceneLighting.set_enabled(enabled: bool) -> void``
+     - Enables or disables the scene lighting pass.
+   * - ``SceneLighting.is_enabled() -> bool``
+     - Returns true if scene lighting is enabled.
+   * - ``lighting.ambient_color`` / ``lighting.enabled``
+     - Read/write properties on an instance returned by ``SceneLighting.get()``.
+
+----
+
+9. State Management (``State``, ``StateStack``, ``StateMachine``)
+-----------------------------------------------------------------
+
+State (``State``)
+~~~~~~~~~~~~~~~~~
+
+* **Constructors**:
+  * ``State(name: string) -> State``
+  * ``State(name, on_render, on_update, on_enter, on_exit, handle_inputs, variables) -> State``
+* **Methods & Fields**:
+  * ``state:set_on_enter(fn)``, ``state:set_on_exit(fn)``, ``state:set_on_update(fn)``, ``state:set_on_render(fn)``, ``state:set_handle_inputs(fn)``, ``state:set_variable_table(tbl)``
+  * ``state.name``, ``state.variables``, ``state.killState``
+
+StateStack (``StateStack``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* **Constructor**: ``StateStack() -> StateStack``
+* **Methods**: ``push(state)``, ``pop()``, ``change_state(state)``, ``update(dt)``, ``render()``, ``top() -> State``
+
+StateMachine (``StateMachine``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* **Constructors**: ``StateMachine() -> StateMachine``, ``StateMachine(stateTable: table) -> StateMachine``
+* **Methods**:
+  * ``sm:add_state(state: State) -> void``
+  * ``sm:change_state(name: string, [remove: bool = false, [enterParams]]) -> void``
+  * ``sm:update(dt: float) -> void``
+  * ``sm:render() -> void``
+  * ``sm:current_state() -> string``
+  * ``sm:exit_state() -> void``
+  * ``sm:destroy() -> void``
+
+----
+
+10. Immediate-Mode Shape Rendering
+----------------------------------
+
+Otterus2D exposes primitive types and drawing functions directly to Lua.
+
+Color, UVs, and Shape Primitives
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* ``Color(r: int, g: int, b: int, a: int)`` (fields: ``r``, ``g``, ``b``, ``a``)
+* ``UVs(u: float, v: float)`` (fields: ``u``, ``v``, ``uv_width``, ``uv_height``)
+* ``Line(p1: vec2, p2: vec2, color: Color)`` (fields: ``p1``, ``p2``, ``color``, ``line_width``)
+* ``Rect(position: vec2, height: float, width: float, color: Color)`` (fields: ``position``, ``width``, ``height``, ``color``)
+* ``Circle(position: vec2, lineThickness: float, radius: float, color: Color)`` (fields: ``position``, ``lineThickness``, ``radius``, ``color``)
+* ``Text(position: vec2, textStr: string, fontName: string, wrap: float, color: Color)`` (fields: ``position``, ``textStr``, ``wrap``, ``color``)
 
 Global Drawing Functions
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -284,56 +424,59 @@ Global Drawing Functions
    * - Signature
      - Description
    * - ``DrawLine(line: Line)`` or ``DrawLine(p1, p2, color)``
-     - Renders a 2D line segment.
+     - Queues a 2D line segment.
    * - ``DrawRect(rect: Rect)`` or ``DrawRect(pos, w, h, color)``
-     - Renders an outlined rectangle.
+     - Queues an outlined rectangle.
    * - ``DrawFilledRect(rect: Rect)``
-     - Renders a filled solid rectangle.
+     - Queues a filled solid rectangle.
    * - ``DrawCircle(circle: Circle)`` or ``DrawCircle(pos, thickness, radius, color)``
-     - Renders a circle outline.
+     - Queues a circle outline.
    * - ``DrawText(text: Text)``
-     - Renders immediate-mode text with font caching.
+     - Queues immediate-mode text with font caching.
 
 ----
 
-9. Math and Utilities
----------------------
+11. Math, Random, Timing & Window Utilities
+-------------------------------------------
 
-2D Vector (``vec2``)
-~~~~~~~~~~~~~~~~~~~~
+Vectors (``vec2``, ``vec3``, ``vec4``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* ``vec2(scalar)`` / ``vec2(x, y)`` with ``x``, ``y``, ``v:length()``, ``v:lengthSq()``
+* ``vec3(scalar)`` / ``vec3(x, y, z)`` with ``x``, ``y``, ``z``
+* ``vec4(scalar)`` / ``vec4(x, y, z, w)`` with ``x``, ``y``, ``z``, ``w``
+
+Arithmetic operators (``+``, ``-``, ``*``, ``/``) are overloaded for vector-vector and vector-scalar operations.
+
+Free Math, Window & Text Functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
-   :widths: 35 65
+   :widths: 50 50
    :header-rows: 1
 
    * - Signature
      - Description
-   * - ``vec2(scalar: float) -> vec2``
-     - Constructs 2D vector with identical x and y values.
-   * - ``vec2(x: float, y: float) -> vec2``
-     - Constructs 2D vector with explicit x and y coordinates.
-   * - ``v:length() -> float``
-     - Returns Euclidean length of the vector.
-   * - ``v:lengthSq() -> float``
-     - Returns squared length of the vector (avoids square root).
-
-Standard arithmetic operators (``+``, ``-``, ``*``, ``/``) are overloaded for vector-vector and vector-scalar operations.
-
-Free Math Functions
-~~~~~~~~~~~~~~~~~~~
-
-.. list-table::
-   :widths: 45 55
-   :header-rows: 1
-
-   * - Signature
-     - Description
-   * - ``distance(v1: vec2, v2: vec2) -> float``
-     - Returns Euclidean distance between two points.
+   * - ``distance(v1, v2) -> float``
+     - Returns Euclidean distance between two ``vec2``, ``vec3``, or ``vec4`` values.
    * - ``lerp(a: float, b: float, t: float) -> float``
      - Computes linear interpolation between ``a`` and ``b`` by factor ``t``.
-   * - ``clamp(val: float, min: float, max: float) -> float``
-     - Constrains value within ``[min, max]`` range.
+   * - ``clamp(val, min, max)``
+     - Constrains ``float``, ``double``, or ``int`` value within ``[min, max]``.
+   * - ``measure_text(text: string, fontName: string) -> float`` (alias ``O2D_MeasureText``)
+     - Measures rendered pixel width of ``text`` using a loaded font (returns ``-1`` if missing).
+   * - ``GetDeltaTime() -> float`` (alias ``O2D_DeltaTime``)
+     - Returns frame delta time in seconds.
+   * - ``WindowWidth() -> int`` / ``WindowHeight() -> int`` (aliases ``O2D_WindowWidth``, ``O2D_WindowHeight``)
+     - Returns the engine target window width and height in pixels.
+   * - ``get_ticks() -> uint32`` (alias ``O2D_GetTicks``)
+     - Returns milliseconds elapsed since SDL initialization.
+
+Random Generators (``RandomInt``, ``RandomFloat``)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* ``RandomInt()`` / ``RandomInt(min: uint32, max: uint32)`` → ``rng:get_value() -> int``
+* ``RandomFloat()`` / ``RandomFloat(min: float, max: float)`` → ``rng:get_value() -> float``
 
 Precision Timer (``Timer``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -367,7 +510,7 @@ Precision Timer (``Timer``)
 
 ----
 
-10. Logging and Diagnostics
+12. Logging and Diagnostics
 ---------------------------
 
 .. list-table::
@@ -376,11 +519,11 @@ Precision Timer (``Timer``)
 
    * - Signature
      - Description
-   * - ``OTLog.log(fmt: string, ...args) -> void``
-     - Writes info message to stdout and editor Log Console.
-   * - ``OTLog.warn(fmt: string, ...args) -> void``
-     - Writes warning message to stdout and editor Log Console.
-   * - ``OTLog.error(fmt: string, ...args) -> void``
-     - Writes error message with source origin to Log Console.
-   * - ``assert(cond: bool, [message: string]) -> bool``
-     - Evaluates condition; writes to ``OTLog.error`` on failure.
+   * - ``OTLog(...)`` / ``OTLog.log(...)`` / ``OT_log(...)`` / ``Logger.log(...)``
+     - Writes info message (supports ``string.format`` when multiple args start with a format string) to stdout and the editor Console.
+   * - ``OTLog.warn(...)`` / ``OT_warn(...)`` / ``OTWarn(...)`` / ``Logger.warn(...)``
+     - Writes warning message with Lua source origin to Console.
+   * - ``OTLog.error(...)`` / ``OT_error(...)`` / ``OTError(...)`` / ``Logger.error(...)``
+     - Writes error message with Lua source origin to Console.
+   * - ``assert(cond: bool, [message: string, ...args]) -> ...``
+     - Logs formatted failure via ``OT_error`` and invokes Lua's ``assert``.

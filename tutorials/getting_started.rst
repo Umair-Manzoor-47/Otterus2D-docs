@@ -8,9 +8,9 @@ This guide walks through creating a playable 2D scene from scratch using Lua and
 Prerequisites
 -------------
 
-1. Otterus2D built using CMake and Visual Studio 2022.
-2. The runtime dependencies bundle extracted to ``./Dependencies``.
-3. The editor executable available at ``build/bin/Release/OTTERUS_EDITOR.exe`` (or ``build/bin/OTTERUS_EDITOR.exe``).
+1. Windows 10 or 11 (64-bit) with Visual Studio 2022+ (MSVC v143+, C++20) and CMake 3.20+.
+2. Built with ``.\build.bat`` (automatically restores all ``vcpkg.json`` dependencies and copies runtime DLLs and ``assets/``).
+3. The editor executable available at ``build\bin\Release\OTTERUS_EDITOR.exe`` (or ``build\bin\Debug\OTTERUS_EDITOR.exe``).
 
 ----
 
@@ -145,8 +145,8 @@ Implement ``UpdatePlayer()`` to query the ``Keyboard`` system each frame:
 --------------------
 
 1. Launch ``OTTERUS_EDITOR.exe``.
-2. In the **Scene Viewport**, click the **Play** button.
-3. The editor loads ``assets/scripts/main.lua``, compiles the script via Sol3, and executes ``update()`` each tick.
+2. In the **Scene** viewport toolbar, click the **Play** button.
+3. The editor copies the active scene to the runtime registry, initializes physics and Lua bindings, loads ``assets/scripts/main.lua``, and executes ``update()`` each tick.
 4. Use ``W``, ``A``, ``S``, ``D`` to move your sprite, and press ``Space`` to play the sound.
-5. Check the **Log Display** panel to verify diagnostic output from ``OTLog.log``.
-6. Click **Stop** to unload the scene and reset the ECS registry.
+5. Check the **Console** panel to verify diagnostic output from ``OTLog.log``.
+6. Click **Stop** to tear down the runtime registry and silence audio.

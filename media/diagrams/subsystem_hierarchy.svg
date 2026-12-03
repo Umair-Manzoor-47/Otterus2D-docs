@@ -35,40 +35,48 @@
   <text x="50" y="220" fill="#928b80" font-size="11" font-weight="700" letter-spacing="1">ENGINE CORE</text>
 
   <!-- Arrows 2 -> 3 -->
-  <path d="M 260 250 L 260 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 435 250 L 435 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 605 250 L 605 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M 780 250 L 780 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 242 250 L 242 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 381 250 L 381 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 520 250 L 520 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 659 250 L 659 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 798 250 L 798 278" stroke="#3ea898" stroke-width="2" marker-end="url(#arrow)"/>
 
   <!-- Layer 3: Subsystems -->
   <g transform="translate(180, 280)" filter="url(#shadow)">
     <!-- Window -->
-    <rect x="0" y="0" width="160" height="96" rx="8" fill="#23201d" stroke="#3ea898" stroke-width="1.5"/>
-    <text x="80" y="30" text-anchor="middle" fill="#56c0b0" font-size="13" font-weight="700">WINDOW</text>
-    <text x="80" y="52" text-anchor="middle" fill="#eae4d8" font-size="11">Window Creation</text>
-    <text x="80" y="68" text-anchor="middle" fill="#eae4d8" font-size="11">Context Setup</text>
-    <text x="80" y="84" text-anchor="middle" fill="#928b80" font-size="10">Event Polling</text>
+    <rect x="0" y="0" width="124" height="96" rx="8" fill="#23201d" stroke="#3ea898" stroke-width="1.5"/>
+    <text x="62" y="28" text-anchor="middle" fill="#56c0b0" font-size="12" font-weight="700">WINDOW</text>
+    <text x="62" y="50" text-anchor="middle" fill="#eae4d8" font-size="10.5">Window Creation</text>
+    <text x="62" y="66" text-anchor="middle" fill="#eae4d8" font-size="10.5">Context Setup</text>
+    <text x="62" y="82" text-anchor="middle" fill="#928b80" font-size="10">Event Polling</text>
 
     <!-- Rendering -->
-    <rect x="173" y="0" width="160" height="96" rx="8" fill="#23201d" stroke="#3ea898" stroke-width="1.5"/>
-    <text x="253" y="30" text-anchor="middle" fill="#56c0b0" font-size="13" font-weight="700">RENDERING</text>
-    <text x="253" y="52" text-anchor="middle" fill="#eae4d8" font-size="11">2D Batch Renderer</text>
-    <text x="253" y="68" text-anchor="middle" fill="#eae4d8" font-size="11">Shaders &amp; Buffers</text>
-    <text x="253" y="84" text-anchor="middle" fill="#928b80" font-size="10">Cameras &amp; FBOs</text>
+    <rect x="139" y="0" width="124" height="96" rx="8" fill="#23201d" stroke="#3ea898" stroke-width="1.5"/>
+    <text x="201" y="28" text-anchor="middle" fill="#56c0b0" font-size="12" font-weight="700">RENDERING</text>
+    <text x="201" y="50" text-anchor="middle" fill="#eae4d8" font-size="10.5">Batch Renderers</text>
+    <text x="201" y="66" text-anchor="middle" fill="#eae4d8" font-size="10.5">Shaders &amp; Lights</text>
+    <text x="201" y="82" text-anchor="middle" fill="#928b80" font-size="10">Cameras &amp; FBOs</text>
 
     <!-- Physics -->
-    <rect x="346" y="0" width="160" height="96" rx="8" fill="#23201d" stroke="#d88e49" stroke-width="1.5"/>
-    <text x="426" y="30" text-anchor="middle" fill="#e7a466" font-size="13" font-weight="700">PHYSICS</text>
-    <text x="426" y="52" text-anchor="middle" fill="#eae4d8" font-size="11">2D Physics World</text>
-    <text x="426" y="68" text-anchor="middle" fill="#eae4d8" font-size="11">Collision Shapes</text>
-    <text x="426" y="84" text-anchor="middle" fill="#928b80" font-size="10">Contact Callbacks</text>
+    <rect x="278" y="0" width="124" height="96" rx="8" fill="#23201d" stroke="#d88e49" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" fill="#e7a466" font-size="12" font-weight="700">PHYSICS</text>
+    <text x="340" y="50" text-anchor="middle" fill="#eae4d8" font-size="10.5">2D Physics World</text>
+    <text x="340" y="66" text-anchor="middle" fill="#eae4d8" font-size="10.5">Collision Shapes</text>
+    <text x="340" y="82" text-anchor="middle" fill="#928b80" font-size="10">Contact Callbacks</text>
 
     <!-- Sound -->
-    <rect x="520" y="0" width="160" height="96" rx="8" fill="#23201d" stroke="#d88e49" stroke-width="1.5"/>
-    <text x="600" y="30" text-anchor="middle" fill="#e7a466" font-size="13" font-weight="700">SOUND</text>
-    <text x="600" y="52" text-anchor="middle" fill="#eae4d8" font-size="11">Audio Device</text>
-    <text x="600" y="68" text-anchor="middle" fill="#eae4d8" font-size="11">Music Streams</text>
-    <text x="600" y="84" text-anchor="middle" fill="#928b80" font-size="10">Sound Effects</text>
+    <rect x="417" y="0" width="124" height="96" rx="8" fill="#23201d" stroke="#d88e49" stroke-width="1.5"/>
+    <text x="479" y="28" text-anchor="middle" fill="#e7a466" font-size="12" font-weight="700">SOUND</text>
+    <text x="479" y="50" text-anchor="middle" fill="#eae4d8" font-size="10.5">Audio Device</text>
+    <text x="479" y="66" text-anchor="middle" fill="#eae4d8" font-size="10.5">Music Streams</text>
+    <text x="479" y="82" text-anchor="middle" fill="#928b80" font-size="10">Sound Effects</text>
+
+    <!-- Filesystem -->
+    <rect x="556" y="0" width="124" height="96" rx="8" fill="#23201d" stroke="#3ea898" stroke-width="1.5"/>
+    <text x="618" y="28" text-anchor="middle" fill="#56c0b0" font-size="12" font-weight="700">FILESYSTEM</text>
+    <text x="618" y="50" text-anchor="middle" fill="#eae4d8" font-size="10.5">JSON Serializer</text>
+    <text x="618" y="66" text-anchor="middle" fill="#eae4d8" font-size="10.5">File Dialogs</text>
+    <text x="618" y="82" text-anchor="middle" fill="#928b80" font-size="10">RapidJSON / TFD</text>
   </g>
   <text x="50" y="334" fill="#928b80" font-size="11" font-weight="700" letter-spacing="1">SUBSYSTEMS</text>
 

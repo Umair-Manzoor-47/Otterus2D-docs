@@ -46,7 +46,7 @@ Setup: Creating Physical Entities with ObjectData
 
 .. code-block:: lua
 
-   local attr = PhysicsAttributes.new()
+   local attr = PhysicsAttributes()
    attr.type = BodyType.DYNAMIC
    attr.density = 1.0
    attr.boxShape = true
@@ -54,7 +54,7 @@ Setup: Creating Physical Entities with ObjectData
    attr.fixedRotation = true
 
    -- Configure contact metadata
-   attr.objectData = ObjectData.new({
+   attr.objectData = ObjectData({
        tag = "Player",
        group = "Actors",
        isCollider = true,
@@ -62,7 +62,7 @@ Setup: Creating Physical Entities with ObjectData
        entityID = player:id()
    })
 
-   player:add_component(PhysicsComponent.new(attr))
+   player:add_component(PhysicsComponent(attr))
 
 Polling Contacts and Dispatching Callbacks
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

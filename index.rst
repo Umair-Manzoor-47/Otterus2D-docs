@@ -3,7 +3,7 @@ Otterus2D Documentation
 
 Welcome to the official documentation for the **Otterus2D** game engine.
 
-Otterus2D is a 2D game engine built with C++20, modern OpenGL 4.5 Core, Box2D physics, EnTT Entity Component System (ECS), and Lua scripting via Sol3.
+Otterus2D is a 2D game engine built with C++20, modern OpenGL 4.5 Core, Box2D physics, EnTT Entity Component System (ECS), and Lua 5.5 scripting via Sol3.
 
 .. toctree::
    :maxdepth: 1
@@ -23,6 +23,7 @@ Otterus2D is a 2D game engine built with C++20, modern OpenGL 4.5 Core, Box2D ph
    :caption: Architecture & Internals
 
    architecture/engine_overview
+   architecture/editor_overview
 
 .. toctree::
    :maxdepth: 1
@@ -38,3 +39,4 @@ Otterus2D is a 2D game engine built with C++20, modern OpenGL 4.5 Core, Box2D ph
 
    how-to/handle_collisions
    how-to/play_audio_sfx
+   how-to/add_2d_lighting
