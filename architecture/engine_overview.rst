@@ -30,7 +30,7 @@ Module Breakdown
      - Timestamped logging, Lua stack/origin capture, and console log sinks.
    * - ``OTTERUS_UTILITIES``
      - ``SDL2``, ``SDL2_mixer``
-     - ``Timer``, ``RandomIntGenerator``, ``RandomFloatGenerator``, SDL smart-pointer wrappers, and bit/map helpers.
+     - ``Timer``, ``RandomIntGenerator``, ``RandomFloatGenerator``, ``AssetUID``, ``AssetMeta``, ``StringUtilities``, SDL smart-pointer wrappers, and bit/map helpers.
    * - ``OTTERUS_WINDOW``
      - ``SDL2``
      - OS window lifecycle, OpenGL context setup, and ``Keyboard`` / ``Mouse`` input state polling.
@@ -45,10 +45,10 @@ Module Breakdown
      - Streaming ``MusicPlayer`` and 16-channel ``SoundFxPlayer``.
    * - ``OTTERUS_FILESYSTEM``
      - ``RapidJSON``, ``tinyfiledialogs``
-     - JSON streaming serializer (``JSONSerializer``) and native Open/Save file dialogs (``FileDialog``).
+     - ``JSONSerializer``, ``JSONDeserializer``, ``MetaSerializer`` (``.romp`` sidecars), ``PathUtilities``, and native Open/Save file dialogs (``FileDialog``).
    * - ``OTTERUS_CORE``
      - All subsystems, ``EnTT``, ``Lua``, ``Sol3``
-     - ECS ``Registry`` / ``MainRegistry``, ``Entity``, components, ``AssetManager``, ``StateStack`` / ``StateMachine``, ``FollowCamera``, ``TilemapLoader``, and core systems.
+     - ECS ``Registry`` / ``MainRegistry``, ``Entity``, components, ``AssetManager``, ``AssetDatabase``, ``SceneData`` / ``SceneLoader``, ``TilemapLoader``, ``StateStack`` / ``StateMachine``, ``FollowCamera``, and core systems.
    * - ``OTTERUS_EDITOR``
      - ``OTTERUS_CORE``, ``OTTERUS_FILESYSTEM``, ``ImGui``
      - Docking editor host, scene/tilemap viewports, gizmos, tile tools, command undo/redo, and inspectors.
@@ -100,7 +100,7 @@ Each frame runs sequentially on the main thread across four distinct stages:
 Otterus2D separates global engine services from per-scene runtime state:
 
 * **Global Engine Singletons (``MainRegistry``)**:
-  ``MAIN_REGISTRY()`` owns long-lived services shared across all scenes: ``AssetManager``, ``MusicPlayer``, ``SoundFxPlayer``, ``Renderer``, ``ScriptingSystem``, ``RenderSystem``, ``LightingSystem``, ``RenderShapeSystem``, ``RenderUISystem``, ``AnimationSystem``, ``PhysicsSystem``, plus editor UI holders (``DisplayHolder``, ``EditorFramebuffers``, ``GridSystem``).
+  ``MAIN_REGISTRY()`` owns long-lived services shared across all scenes: ``AssetManager``, ``AssetDatabase``, ``MusicPlayer``, ``SoundFxPlayer``, ``Renderer``, ``ScriptingSystem``, ``RenderSystem``, ``LightingSystem``, ``RenderShapeSystem``, ``RenderUISystem``, ``AnimationSystem``, ``PhysicsSystem``, plus editor UI holders (``DisplayHolder``, ``EditorFramebuffers``, ``GridSystem``).
 * **Scene Edit vs. Runtime Registries (``SceneObject``)**:
   Each scene maintains an authoring ``Registry`` (edited in the Tilemap Editor, Scene Hierarchy, and Inspector) and a separate ``RuntimeRegistry``. When pressing **Play**, ``SceneObject::CopySceneToRuntime()`` clones all non-script entities into the runtime registry and populates its ``ctx()`` with a per-scene ``Camera2D``, ``SceneLighting``, ``sol::state``, ``b2World`` (``PhysicsWorld``), and ``ContactListener``. Clicking **Stop** tears down the runtime registry without altering authored scene data.
 
@@ -124,13 +124,14 @@ When ``SceneLighting.enabled`` is ``true`` (the default), ``SceneDisplay::Render
 * **Single-Threaded Execution**: OpenGL calls, Box2D simulation, and Lua execution all reside on the main thread.
 * **Fixed-Timestep Physics**: Box2D steps at ``1 / 60`` seconds using configurable velocity/position iterations and gravity from ``CoreEngineData`` (default gravity ``9.8``, ``12`` pixels per meter).
 * **Deferred Physics Mutations**: Box2D bodies must not be destroyed inside collision callbacks; entity destruction must be deferred until the step completes.
+* **Scene & Tilemap Persistence**: ``SceneLoader`` serializes full scenes (``SceneData`` canvas, lighting, layers, and all non-script entities via ``ComponentSerializer``) to ``.otscene`` JSON files, while ``TilemapLoader`` imports/exports standalone ``.json`` tilemap layers.
 
 ----
 
 6. Related Documents
 --------------------
 
-* :doc:`editor_overview`: Editor workspace panels, tile tools, gizmos, undo/redo, and JSON tilemap persistence.
+* :doc:`editor_overview`: Editor workspace panels, tileset/tilemap tools, gizmos, undo/redo, and scene persistence.
 * :doc:`../reference/ecs_components`: Field definitions and Lua usage for all engine components.
 * :doc:`../reference/lua_api`: Global functions, input queries, states, lighting, audio, and logging interfaces.
 * :doc:`../reference/asset_manager`: Texture, shader, font, and audio caching mechanics.

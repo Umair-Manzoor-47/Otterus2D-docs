@@ -1,7 +1,7 @@
 Editor Workspace Overview
 =========================
 
-``OTTERUS_EDITOR`` provides a Dear ImGui docking workspace built on the **Riverbed Slate** theme with FontAwesome 5 icons, offscreen OpenGL viewports, tilemap authoring tools, transform gizmos, and JSON tilemap persistence.
+``OTTERUS_EDITOR`` provides a Dear ImGui docking workspace built on the **Riverbed Slate** theme with FontAwesome 5 icons, offscreen OpenGL viewports, tileset & tilemap authoring tools, transform gizmos, and ``.otscene`` / ``.json`` persistence.
 
 ----
 
@@ -19,13 +19,13 @@ On first launch, the dockspace arranges eight panels around the central viewport
      - Purpose
    * - **Scene**
      - Center
-     - Runtime viewport with **Play**, **Stop**, and **Lighting** toolbar controls. Aspect-fits the engine target resolution.
+     - Runtime viewport with **Play**, **Stop**, and **Lighting** toolbar controls. Resizes its FBO before rendering to match the active runtime ``Camera2D`` or scene canvas dimensions, and aspect-fits the result.
    * - **Tilemap Editor**
      - Center (Tabbed)
      - Interactive edit-mode viewport with grid overlay, middle-mouse pan, scroll-wheel zoom (1x–10x), tile tools, gizmos, and undo/redo.
    * - **Scene Hierarchy**
      - Left
-     - Filterable list of scene game objects (excluding internal ``ScriptComponent`` and ``TileComponent`` entities). Right-click to add a new ``GameObject``.
+     - Filterable list of scene game objects (excluding internal ``ScriptComponent`` and ``TileComponent`` entities). Supports multi-selection (``Ctrl + Click``, ``Shift + Click``, ``Ctrl + A``), right-click **Add New Game Object**, and entity deletion via ``Delete`` or context menu.
    * - **Inspector**
      - Right
      - Displays and edits components on the selected entity. Right-click to **Add Component** or click **Remove Component** (``Identification`` and ``Transform`` are fixed).
@@ -34,10 +34,10 @@ On first launch, the dockspace arranges eight panels around the central viewport
      - Configures the active tile brush (transform, sprite size/tint, optional ``BoxCollider``, ``CircleCollider``, ``Animation``, ``Physics``) and manages **Tile Layers** (add, drag-reorder, double-click rename, eye visibility toggle).
    * - **Tileset**
      - Bottom
-     - Selects textures marked ``tileset = true`` and slices them into a 16x16 clickable tile grid to set brush UVs.
+     - Selects textures marked ``tileset = true``, opens the **Add Tileset** modal (``+``) to import an image or convert an existing texture with custom tile dimensions and ``.romp`` metadata, and supports rectangular drag-selection of multiple tiles (``Escape`` or right-click cancels).
    * - **Assets**
      - Bottom (Tabbed)
-     - Browses cached ``TEXTURES``, ``FONTS``, ``SOUNDFX``, ``MUSIC``, and ``SCENES``. Supports drag-and-drop onto the Tilemap Editor (scenes) or Inspector (textures), context-menu rename/delete, and ``Ctrl + Mouse Wheel`` thumbnail scaling.
+     - Browses ``TEXTURES``, ``FONTS``, ``SOUNDFX``, ``MUSIC``, and ``SCENES`` (backed by ``AssetManager`` and ``AssetDatabase``). Supports drag-and-drop onto the Tilemap Editor (scenes) or Inspector (textures), validated disk + ``.romp`` renaming, deletion, and ``Ctrl + Mouse Wheel`` thumbnail scaling.
    * - **Console**
      - Bottom (Tabbed)
      - Displays engine and Lua logs with ``Info`` / ``Warn`` / ``Error`` level toggles, text search, **Auto-scroll**, **Copy All**, and a resizable bottom **Log Inspector** showing source origin, timestamp, and stack trace.
@@ -67,23 +67,24 @@ The **Tilemap Editor** toolbar switches between transform gizmos and tile painti
      - Drag the rotation ring on the selected entity to adjust ``TransformComponent.rotation``.
    * - **Create Tile**
      - Toolbar button (``[T]`` tooltip)
-     - Left-click/drag places grid-snapped tiles; right-click/drag removes tiles under the cursor.
+     - Left-click/drag stamps the active single or multi-tile selection as individual 1x1 tile entities (with AABB overlap checks); right-click/drag removes tiles under the cursor.
    * - **Rect Fill Tile**
      - Toolbar button (``[Y]`` tooltip)
-     - Left-drag fills a rectangular region with tiles; right-drag removes tiles inside the rectangle.
+     - Left-drag fills a rectangular region by tiling the active multi-tile selection pattern; right-drag removes tiles inside the rectangle.
    * - **Undo / Redo**
      - ``Ctrl + Z`` / ``Ctrl + Shift + Z`` (or toolbar)
-     - Undoes or redoes tile creation and removal actions via ``CommandManager``.
+     - Undoes or redoes single or batch tile creation and removal actions via ``CommandManager``.
    * - **Pan / Zoom**
      - Middle-mouse drag / Mouse wheel
      - Pans and zooms the tilemap editor camera while hovering the viewport.
 
 ----
 
-3. Menu Bar & Scene Configuration
----------------------------------
+3. Menu Bar & Scene Persistence
+-------------------------------
 
-* **File → Open / Save**: Opens native OS file dialogs (via ``OTTERUS_FILESYSTEM`` / ``tinyfiledialogs``) to load or save tilemap ``.json`` files through ``TilemapLoader``.
+* **File → New / Open / Save / Save As...**: Creates new scenes or opens/saves full ``.otscene`` scene files via ``SceneManager``, ``SceneLoader``, and ``OTTERUS_FILESYSTEM`` file dialogs, registering saved scenes in ``AssetDatabase``. Switching scenes notifies all panels (``IDisplay::OnSceneChanged``) to stop active playback, reset tools and undo history, and clear stale selection state.
 * **Scene → Canvas**: Configures per-scene ``width`` (min ``640``), ``height`` (min ``320``), ``tileWidth`` (``8..128``), and ``tileHeight`` (``8..128``).
+* **Scene → Import Tilemap / Export Tilemap**: Opens native file dialogs to import or export standalone ``.json`` tilemaps via ``TilemapLoader``.
 * **Settings → Physics**: Toggles global physics simulation and edits ``Gravity``, ``Velocity Iterations``, and ``Position Iterations``.
 * **Scene Toolbar → Lighting**: Toggles ``SceneLighting.enabled`` and edits ``SceneLighting.ambientColor`` live (both in edit mode and during runtime playback).

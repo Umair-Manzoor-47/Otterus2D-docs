@@ -319,6 +319,8 @@ Camera Control (``Camera``)
      - Converts screen pixel coordinates to world coordinates.
    * - ``Camera.get_screen_coords(world_pos: vec2) -> vec2``
      - Converts world coordinates to screen pixel coordinates.
+   * - ``Camera.resize(width: int, height: int) -> void``
+     - Resizes the active camera projection viewport dimensions.
 
 Follow Camera (``FollowCamera`` & ``FollowCamParams``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
